@@ -1,92 +1,68 @@
-# TCS3200 Color Detection  
+# Colour detector
 
-This repository contains **Arduino code and documentation** for interfacing the **TCS3200 color sensor** with Arduino for color detection applications.  
+Hold something in front of the sensor and read the name of its colour.
 
----
+**[Try it in your browser](https://nodenexus.github.io/TCS3200_Color_Detection/)**
 
-## 📑 Table of Contents  
-- [Introduction](#introduction)  
-- [Hardware Setup](#hardware-setup)  
-- [Installation](#installation)  
-- [Calibration](#calibration)  
-- [Interpreting Output](#interpreting-output)  
-- [Example Projects](#example-projects)  
-- [Contributing](#contributing)  
+[![Colour detector, shown in its browser demo](https://nodenexus.github.io/TCS3200_Color_Detection/preview.png)](https://nodenexus.github.io/TCS3200_Color_Detection/)
 
----
+## What it does
 
-## 📝 Introduction  
-The **TCS3200 color sensor** is a versatile module that can detect and measure the intensity of light across the visible spectrum. When paired with an Arduino, it enables **color detection and identification** by measuring the RGB (Red, Green, Blue) components of light reflected from a surface.  
+- Names 11 colours: red, orange, yellow, green, cyan, blue, purple, pink, white, grey and black.
+- Shows the red, green and blue levels below the name.
+- Calibrates to your sensor and light with two keys, and remembers it.
+- Says so when the sensor is not connected.
 
-This repository provides:  
-- Arduino sketch examples  
-- Wiring diagrams  
-- Calibration steps  
+## Parts
 
-to help you get started with using the TCS3200 sensor in your own projects.  
+- Arduino Uno
+- TCS3200 colour sensor module
+- 16×2 LCD (parallel)
+- 10 kΩ potentiometer for the contrast
 
----
+## Wiring
 
-## 🔌 Hardware Setup  
-Connect the TCS3200 sensor to your Arduino board as follows:  
+| Part | Pin | Board |
+|---|---|---|
+| TCS3200 | S0, S1 | D8, D9 |
+| TCS3200 | S2, S3 | D10, D11 |
+| TCS3200 | OUT | D12 |
+| LCD | RS, EN | D2, D3 |
+| LCD | D4 to D7 | D4 to D7 |
 
-| TCS3200 Pin | Arduino Pin |  
-|-------------|-------------|  
-| S0          | 8           |  
-| S1          | 9           |  
-| S2          | 10          |  
-| S3          | 11          |  
-| OUT         | 12          |  
+Sensor and display to 5 V. The display's RW pin goes to GND.
 
----
+## Build it
 
-## ⚙️ Installation  
-1. Open the Arduino IDE  
-2. Load the sketch from the `arduino_code/Arduino_Color_Detection.ino` file  
-3. Upload the sketch to your Arduino board  
+1. Open `Arduino_Color_Detection.ino` in the Arduino IDE, choose the board **Arduino Uno** and upload.
+2. Open the Serial Monitor at 9600 baud. Hold white paper 1 to 2 cm in front of the sensor and send `w`.
+3. Hold something black there and send `b`.
 
----
+Libraries, from the Arduino Library Manager: LiquidCrystal 1.0.7.
 
-## 🎛 Calibration  
-To calibrate the sensor:  
-1. Adjust **integration time** and **gain** in the sketch  
-2. Upload the sketch again  
-3. Open the **Serial Monitor** to view RGB values detected by the TCS3200  
+## Commands
 
----
+| Send | What happens |
+|---|---|
+| `w` | Save the current reading as white |
+| `b` | Save the current reading as black |
 
-## 📊 Interpreting Output  
-- The Serial Monitor displays RGB values (intensity of Red, Green, Blue)  
-- These values represent the color detected by the sensor  
-- You can use them for:  
-  - Identifying object colors  
-  - Sorting items by color  
-  - Robotics and IoT projects  
+## How it works
 
----
+The sensor reports each colour as a pulse, and a brighter colour gives a shorter pulse. The sketch places every pulse between your white and black references, works out hue and saturation, and picks a name from those. That is why the distance matters less than with fixed limits.
 
-## 🧪 Example Projects  
-- **Object Color Identification** – detect and print object color names  
-- **Sorting Mechanism** – separate items based on detected color  
-- **Smart Lighting** – control LED color based on detected surface color  
+## Tested
 
----
+The sketch compiles for the **Arduino Uno** (arduino:avr 1.8.8), and GitHub compiles it again on every push. The naming rules live in `color_classifier.h` without any Arduino code. `tests/test_color_classifier.cpp` checks them on a computer. The code was rewritten in December 2026 and has not run on a real board since. Check the wiring and try it without a load first.
 
-## 🤝 Contributing  
-Contributions are welcome! 🚀  
-- Fork the repo  
-- Create a new branch (`git checkout -b feature-name`)  
-- Commit changes (`git commit -m 'Add feature'`)  
-- Push to branch and create a Pull Request  
+```bash
+g++ -std=c++17 tests/test_color_classifier.cpp -o test_colors && ./test_colors
+```
 
----
+## Good to know
 
-## 📜 License  
-This project is licensed under the **MIT License**.  
+- Shiny surfaces and strong room light confuse the sensor. A short dark tube around it helps.
 
----
+## Licence
 
-## 👨‍💻 Author  
-Maintained by **NodeNexus** – A passionate frontend developer currently learning Python.  
-🔗 [GitHub Repositories](https://github.com/)  
-
+[MIT](LICENSE)
